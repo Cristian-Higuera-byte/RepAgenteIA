@@ -33,7 +33,9 @@ leg_L=_crop(_im.crop((0,0,_h,_im.height))); leg_R=_crop(_im.crop((_h,0,_im.width
 jackets=pair(piece("BODY/jacket_L"),piece("BODY/jacket_R_flame_band"))
 import sys; sys.path.insert(0,"/home/user/RepAgenteIA/coffeebean_out")
 from chibi_eye import chibi_eye
-CHIBI_L=chibi_eye(); CHIBI_R=chibi_eye(flip=True)
+def _stretch(p,k=2.1):
+    im=Image.open(p).convert("RGBA"); return im.resize((im.width,int(im.height*k)),Image.LANCZOS)
+CHIBI_L=_stretch("/home/user/RepAgenteIA/coffeebean_out/eyeA_L.png"); CHIBI_R=_stretch("/home/user/RepAgenteIA/coffeebean_out/eyeA_R.png")
 def sclera():
     W,H=300,170; S=4; c=Image.new("RGBA",(W*S,H*S),(0,0,0,0)); d=ImageDraw.Draw(c)
     d.ellipse([6*S,6*S,(W-6)*S,(H-6)*S],fill=(252,252,255,255),outline=OL,width=7*S); return c.resize((W,H),Image.LANCZOS)
@@ -64,8 +66,8 @@ SLOTS=[
  (15,(1890,1175),jackets,"Outfit Outer (chaqueta)",{"anchor":"top"}),
  (15,(1890,1385),piece("BODY/torso_top_corset"),"Outfit Inner (torso, reducido)",{"scale":0.62,"anchor":"top"}),
  (15,(1824,1573),leg_L,"Leg L",{"fill":True}),
- (16,(1472,1628),CHIBI_L,"Eye L (rediseno chibi)",{"rectfit":True}),
- (16,(1595,1628),CHIBI_R,"Eye R (rediseno chibi, direccion opuesta)",{"rectfit":True}),
+ (16,(1472,1628),CHIBI_L,"Eye L (diseno del usuario, alargado)",{}),
+ (16,(1595,1628),CHIBI_R,"Eye R (diseno del usuario, alargado)",{}),
  (16,(489,1298),piece("FACE/ear_R"),"Ear 2 (R, mismo modelo y direccion)",{"rectfit":True}),
  (16,(241,1329),piece("FACE/ear_R"),"Ear 2 (recuadro celeste)",{"rectfit":True}),
  (16,(1947,1778),leg_R,"Leg R",{"fill":True}),
