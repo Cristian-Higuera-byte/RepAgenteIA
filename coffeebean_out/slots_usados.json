@@ -1,0 +1,155 @@
+[
+ {
+  "file": "CoffeeBean_14",
+  "rect": [
+   1448,
+   400,
+   1941,
+   1125
+  ],
+  "silhouette": [
+   1450,
+   421,
+   1940,
+   1079
+  ],
+  "part": "Hair Rear",
+  "piece": "HAIR/back_hair"
+ },
+ {
+  "file": "CoffeeBean_14",
+  "rect": [
+   5,
+   1376,
+   731,
+   1995
+  ],
+  "silhouette": [
+   38,
+   1427,
+   698,
+   1989
+  ],
+  "part": "Hair Bang",
+  "piece": "HAIR/front_hair_bangs"
+ },
+ {
+  "file": "CoffeeBean_15",
+  "rect": [
+   5,
+   425,
+   474,
+   778
+  ],
+  "silhouette": [
+   31,
+   426,
+   460,
+   756
+  ],
+  "part": "Hair Side <<",
+  "piece": "HAIR/side_lock_L"
+ },
+ {
+  "file": "CoffeeBean_15",
+  "rect": [
+   1295,
+   712,
+   1764,
+   1065
+  ],
+  "silhouette": [
+   1321,
+   713,
+   1750,
+   1043
+  ],
+  "part": "Hair Side >>",
+  "piece": "HAIR/side_lock_R"
+ },
+ {
+  "file": "CoffeeBean_16",
+  "rect": [
+   1542,
+   1349,
+   1952,
+   1537
+  ],
+  "silhouette": [
+   1571,
+   1373,
+   1923,
+   1525
+  ],
+  "part": "Cheek (par)",
+  "piece": "FACE/blush_L"
+ },
+ {
+  "file": "CoffeeBean_16",
+  "rect": [
+   839,
+   1373,
+   1108,
+   1547
+  ],
+  "silhouette": [
+   840,
+   1394,
+   1099,
+   1538
+  ],
+  "part": "Eye L",
+  "piece": "EYES/eye_open_L"
+ },
+ {
+  "file": "CoffeeBean_16",
+  "rect": [
+   1114,
+   1370,
+   1384,
+   1544
+  ],
+  "silhouette": [
+   1116,
+   1391,
+   1374,
+   1535
+  ],
+  "part": "Eye R",
+  "piece": "EYES/eye_open_R"
+ },
+ {
+  "file": "CoffeeBean_16",
+  "rect": [
+   1722,
+   1078,
+   1874,
+   1343
+  ],
+  "silhouette": [
+   1731,
+   1095,
+   1862,
+   1338
+  ],
+  "part": "Ear L",
+  "piece": "FACE/ear_L"
+ },
+ {
+  "file": "CoffeeBean_16",
+  "rect": [
+   291,
+   931,
+   443,
+   1195
+  ],
+  "silhouette": [
+   301,
+   947,
+   432,
+   1190
+  ],
+  "part": "Ear R",
+  "piece": "FACE/ear_R"
+ }
+]
