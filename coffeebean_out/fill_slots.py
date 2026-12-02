@@ -34,7 +34,13 @@ jackets=pair(piece("BODY/jacket_L"),piece("BODY/jacket_R_flame_band"))
 def sclera():
     W,H=300,170; S=4; c=Image.new("RGBA",(W*S,H*S),(0,0,0,0)); d=ImageDraw.Draw(c)
     d.ellipse([6*S,6*S,(W-6)*S,(H-6)*S],fill=(252,252,255,255),outline=OL,width=7*S); return c.resize((W,H),Image.LANCZOS)
-scl=sclera()
+def eye_white(name):
+    im=piece(name).convert("RGBA"); a=np.array(im).astype(int); R,G,B,A=a[...,0],a[...,1],a[...,2],a[...,3]
+    red=(R>90)&(R-G>45)&(R-B>40)&(A>0)
+    red=ndi.binary_closing(red,iterations=6); red=ndi.binary_fill_holes(red)
+    a[red,0:3]=252; a[red,3]=255
+    return Image.fromarray(a.astype("uint8"),"RGBA")
+scl=sclera(); eyeW_L=eye_white("EYES/eye_open_L"); eyeW_R=eye_white("EYES/eye_open_R")
 def round_iris(iris):
     W=240; S=4; c=Image.new("RGBA",(W*S,W*S),(0,0,0,0)); d=ImageDraw.Draw(c)
     d.ellipse([int(W*.30*S),int(W*.02*S),int(W*.98*S),int(W*.70*S)],fill=(252,252,255,255))      # creciente blanco arriba-derecha
@@ -55,12 +61,12 @@ SLOTS=[
  (15,(1890,1175),jackets,"Outfit Outer (chaqueta)",{"anchor":"top"}),
  (15,(1890,1385),piece("BODY/torso_top_corset"),"Outfit Inner (torso, reducido)",{"scale":0.62,"anchor":"top"}),
  (15,(1824,1573),leg_L,"Leg L",{"fill":True}),
- (16,(973,1458),scl,"Eye white L (recuadro grande)",{}),
- (16,(1249,1457),scl,"Eye white R (recuadro grande)",{}),
+ (16,(973,1458),eyeW_L,"Eye white L (diseno 3a imagen)",{}),
+ (16,(1249,1457),eyeW_R,"Eye white R (diseno 3a imagen)",{}),
  (16,(1472,1628),irisL,"Eye iris L",{}),
  (16,(1595,1628),irisR,"Eye iris R",{}),
- (16,(863,1011),piece("FACE/ear_L").rotate(-100,expand=True),"Ear L (celeste puntiaguda)",{}),
- (16,(1097,1005),piece("FACE/ear_R").rotate(100,expand=True),"Ear R (celeste puntiaguda con R)",{}),
+ (16,(489,1298),piece("FACE/ear_L"),"Ear 2 (R, recuadro celeste izquierdo en pantalla)",{}),
+ (16,(241,1329),piece("FACE/ear_R"),"Ear 2 (recuadro celeste)",{}),
  (16,(1947,1778),leg_R,"Leg R",{"fill":True}),
 ]
 def rect_at(rects,pt):
