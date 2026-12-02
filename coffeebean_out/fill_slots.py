@@ -62,9 +62,9 @@ SLOTS=[
  (15,(1890,1385),piece("BODY/torso_top_corset"),"Outfit Inner (torso, reducido)",{"scale":0.62,"anchor":"top"}),
  (15,(1824,1573),leg_L,"Leg L",{"fill":True}),
  (16,(1472,1628),piece("EYES/eye_open_L"),"Eye L (diseno 3a imagen completo)",{}),
- (16,(1595,1628),piece("EYES/eye_open_R"),"Eye R (diseno 3a imagen completo)",{}),
- (16,(489,1298),piece("FACE/ear_R"),"Ear 2 (R, mismo modelo y direccion)",{}),
- (16,(241,1329),piece("FACE/ear_R"),"Ear 2 (recuadro celeste)",{}),
+ (16,(1595,1628),piece("EYES/eye_open_L"),"Eye R (mismo ojo, sin espejar)",{}),
+ (16,(489,1298),piece("FACE/ear_R"),"Ear 2 (R, mismo modelo y direccion)",{"rectfit":True}),
+ (16,(241,1329),piece("FACE/ear_R"),"Ear 2 (recuadro celeste)",{"rectfit":True}),
  (16,(1947,1778),leg_R,"Leg R",{"fill":True}),
 ]
 def rect_at(rects,pt):
@@ -87,7 +87,10 @@ legend=[]
 def clear(f,r): out[f].paste(Image.new("RGBA",(r[3]-r[1],r[4]-r[2]),(0,0,0,0)),(r[1],r[2]))
 def place(f,pt,pc,name,opt):
     rects=json.load(open(RECTS%f)); r=rect_at(rects,pt); base=out[f]; rgb=np.array(base)[...,:3]
-    bx0,by0,bx1,by1=sil_bbox(rgb,r); clear(f,r); bw,bh=bx1-bx0,by1-by0
+    bx0,by0,bx1,by1=sil_bbox(rgb,r)
+    if opt.get("rectfit"):
+        mx,my=int((r[3]-r[1])*.05),int((r[4]-r[2])*.05); bx0,by0,bx1,by1=r[1]+mx,r[2]+my,r[3]-mx,r[4]-my
+    clear(f,r); bw,bh=bx1-bx0,by1-by0
     if opt.get("fill"):               # estira al hueco: piernas mas gruesas y largas
         p1=pc.resize((bw,bh),Image.LANCZOS); base.alpha_composite(p1,(bx0,by0))
     else:
