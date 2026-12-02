@@ -2,12 +2,12 @@
  {
   "file": "CoffeeBean_14",
   "hueco": [
-   1448,
-   400,
-   1941,
-   1125
+   724,
+   6,
+   1210,
+   415
   ],
-  "parte": "Hair Rear"
+  "parte": "Hair Framing (flequillo, campana)"
  },
  {
   "file": "CoffeeBean_14",
@@ -17,7 +17,7 @@
    731,
    1995
   ],
-  "parte": "Hair Bang (casquete/flequillo)"
+  "parte": "Hair Side (masa de pelo tras la cara)"
  },
  {
   "file": "CoffeeBean_14",
@@ -27,7 +27,7 @@
    1819,
    80
   ],
-  "parte": "Brows L (recuadro Mask)"
+  "parte": "Brows L"
  },
  {
   "file": "CoffeeBean_14",
@@ -37,7 +37,7 @@
    1976,
    80
   ],
-  "parte": "Brows R (recuadro Mask)"
+  "parte": "Brows R"
  },
  {
   "file": "CoffeeBean_14",
@@ -47,7 +47,7 @@
    1281,
    292
   ],
-  "parte": "Hair Ahoge (barra fina) [incierto]"
+  "parte": "Hair Ahoge (incierto)"
  },
  {
   "file": "CoffeeBean_15",
@@ -97,7 +97,7 @@
    1988,
    1278
   ],
-  "parte": "Outfit Outer (chaqueta L+R)"
+  "parte": "Outfit Outer (chaqueta)"
  },
  {
   "file": "CoffeeBean_15",
@@ -127,7 +127,27 @@
    1289,
    1073
   ],
-  "parte": "Nose [incierto]"
+  "parte": "Nose (incierto)"
+ },
+ {
+  "file": "CoffeeBean_15",
+  "hueco": [
+   1132,
+   1079,
+   1289,
+   1241
+  ],
+  "parte": "Ear R (bell con R)"
+ },
+ {
+  "file": "CoffeeBean_15",
+  "hueco": [
+   1132,
+   1247,
+   1289,
+   1409
+  ],
+  "parte": "Ear L (bell)"
  },
  {
   "file": "CoffeeBean_16",
@@ -137,7 +157,7 @@
    1531,
    1706
   ],
-  "parte": "Eye L"
+  "parte": "Eye L (blanco + iris)"
  },
  {
   "file": "CoffeeBean_16",
@@ -147,7 +167,7 @@
    1654,
    1706
   ],
-  "parte": "Eye R"
+  "parte": "Eye R (blanco + iris)"
  },
  {
   "file": "CoffeeBean_16",
@@ -158,26 +178,6 @@
    1856
   ],
   "parte": "Leg R"
- },
- {
-  "file": "CoffeeBean_16",
-  "hueco": [
-   1722,
-   1078,
-   1874,
-   1343
-  ],
-  "parte": "Ear L [incierto]"
- },
- {
-  "file": "CoffeeBean_16",
-  "hueco": [
-   291,
-   931,
-   443,
-   1195
-  ],
-  "parte": "Ear R [incierto]"
  },
  {
   "file": "CoffeeBean_15",
@@ -200,6 +200,16 @@
   "parte": "Cheek R"
  },
  {
+  "file": "CoffeeBean_14",
+  "hueco": [
+   737,
+   1420,
+   1464,
+   1995
+  ],
+  "parte": "Hair Rear (cabello trasero)"
+ },
+ {
   "file": "CoffeeBean_15",
   "hueco": [
    1296,
@@ -207,6 +217,6 @@
    1788,
    1651
   ],
-  "parte": "Hair Side (herradura) [incierto: usa textura del cabello trasero]"
+  "parte": "Herradura CoffeeBean_15 (incierto)"
  }
 ]
