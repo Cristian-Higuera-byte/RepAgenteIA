@@ -97,7 +97,7 @@
    1988,
    1489
   ],
-  "parte": "Outfit Inner (torso)"
+  "parte": "Outfit Inner (torso, reducido)"
  },
  {
   "file": "CoffeeBean_15",
@@ -110,24 +110,14 @@
   "parte": "Leg L"
  },
  {
-  "file": "CoffeeBean_15",
+  "file": "CoffeeBean_16",
   "hueco": [
-   1295,
-   712,
-   1764,
-   1065
+   839,
+   1373,
+   1108,
+   1547
   ],
-  "parte": "Ear R (recuadro verde con R)"
- },
- {
-  "file": "CoffeeBean_15",
-  "hueco": [
-   5,
-   425,
-   474,
-   778
-  ],
-  "parte": "Ear L (recuadro verde)"
+  "parte": "Eye white L (recuadro grande)"
  },
  {
   "file": "CoffeeBean_16",
@@ -135,16 +125,6 @@
    1114,
    1370,
    1384,
-   1544
-  ],
-  "parte": "Eye white L (recuadro grande)"
- },
- {
-  "file": "CoffeeBean_16",
-  "hueco": [
-   1390,
-   1353,
-   1536,
    1544
   ],
   "parte": "Eye white R (recuadro grande)"
@@ -168,6 +148,26 @@
    1706
   ],
   "parte": "Eye iris R"
+ },
+ {
+  "file": "CoffeeBean_16",
+  "hueco": [
+   750,
+   874,
+   977,
+   1148
+  ],
+  "parte": "Ear L (celeste puntiaguda)"
+ },
+ {
+  "file": "CoffeeBean_16",
+  "hueco": [
+   984,
+   868,
+   1211,
+   1143
+  ],
+  "parte": "Ear R (celeste puntiaguda con R)"
  },
  {
   "file": "CoffeeBean_16",

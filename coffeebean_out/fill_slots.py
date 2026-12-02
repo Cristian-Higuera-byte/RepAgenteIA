@@ -35,6 +35,13 @@ def sclera():
     W,H=300,170; S=4; c=Image.new("RGBA",(W*S,H*S),(0,0,0,0)); d=ImageDraw.Draw(c)
     d.ellipse([6*S,6*S,(W-6)*S,(H-6)*S],fill=(252,252,255,255),outline=OL,width=7*S); return c.resize((W,H),Image.LANCZOS)
 scl=sclera()
+def round_iris(iris):
+    W=240; S=4; c=Image.new("RGBA",(W*S,W*S),(0,0,0,0)); d=ImageDraw.Draw(c)
+    d.ellipse([int(W*.30*S),int(W*.02*S),int(W*.98*S),int(W*.70*S)],fill=(252,252,255,255))      # creciente blanco arriba-derecha
+    ir=iris.resize((int(W*.88*S),int(W*.88*S*iris.height/iris.width)),Image.LANCZOS)
+    c.alpha_composite(ir,(int(W*.06*S),int(W*.14*S)))
+    return c.resize((W,W),Image.LANCZOS)
+irisL=round_iris(piece("EYES/iris_L")); irisR=ImageOps.mirror(round_iris(piece("EYES/iris_L")))
 # (archivo, punto, imagen, nombre, opciones)  opciones: anchor='top' | fill=True (estira al hueco)
 SLOTS=[
  (14,(364,1700),piece("HAIR/front_hair_bangs"),"Hair Side (masa de pelo tras la cara)",{}),
@@ -46,14 +53,14 @@ SLOTS=[
  (15,(782,1033),piece("FACE/blush_L"),"Cheek L",{}),
  (15,(965,1033),piece("FACE/blush_R"),"Cheek R",{}),
  (15,(1890,1175),jackets,"Outfit Outer (chaqueta)",{"anchor":"top"}),
- (15,(1890,1385),piece("BODY/torso_top_corset"),"Outfit Inner (torso)",{}),
+ (15,(1890,1385),piece("BODY/torso_top_corset"),"Outfit Inner (torso, reducido)",{"scale":0.62,"anchor":"top"}),
  (15,(1824,1573),leg_L,"Leg L",{"fill":True}),
- (15,(1530,890),piece("FACE/ear_R").rotate(90,expand=True),"Ear R (recuadro verde con R)",{}),
- (15,(240,600),piece("FACE/ear_L").rotate(-90,expand=True),"Ear L (recuadro verde)",{}),
- (16,(1250,1457),scl,"Eye white L (recuadro grande)",{}),
- (16,(1463,1448),scl,"Eye white R (recuadro grande)",{}),
- (16,(1472,1628),piece("EYES/iris_L"),"Eye iris L",{}),
- (16,(1595,1628),piece("EYES/iris_R"),"Eye iris R",{}),
+ (16,(973,1458),scl,"Eye white L (recuadro grande)",{}),
+ (16,(1249,1457),scl,"Eye white R (recuadro grande)",{}),
+ (16,(1472,1628),irisL,"Eye iris L",{}),
+ (16,(1595,1628),irisR,"Eye iris R",{}),
+ (16,(863,1011),piece("FACE/ear_L").rotate(-100,expand=True),"Ear L (celeste puntiaguda)",{}),
+ (16,(1097,1005),piece("FACE/ear_R").rotate(100,expand=True),"Ear R (celeste puntiaguda con R)",{}),
  (16,(1947,1778),leg_R,"Leg R",{"fill":True}),
 ]
 def rect_at(rects,pt):
@@ -81,6 +88,7 @@ def place(f,pt,pc,name,opt):
         p1=pc.resize((bw,bh),Image.LANCZOS); base.alpha_composite(p1,(bx0,by0))
     else:
         s=min(bw/pc.width,bh/pc.height); p1=pc.resize((max(1,int(pc.width*s)),max(1,int(pc.height*s))),Image.LANCZOS)
+        if opt.get("scale"): p1=p1.resize((int(p1.width*opt["scale"]),int(p1.height*opt["scale"])),Image.LANCZOS)
         y=by0 if opt.get("anchor")=="top" else (by0+by1)//2-p1.height//2
         base.alpha_composite(p1,((bx0+bx1)//2-p1.width//2,y))
     legend.append({"file":f"CoffeeBean_{f}","hueco":[int(v) for v in r[1:5]],"parte":name})
