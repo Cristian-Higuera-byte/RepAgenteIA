@@ -1,155 +1,212 @@
 [
  {
   "file": "CoffeeBean_14",
-  "rect": [
+  "hueco": [
    1448,
    400,
    1941,
    1125
   ],
-  "silhouette": [
-   1450,
-   421,
-   1940,
-   1079
-  ],
-  "part": "Hair Rear",
-  "piece": "HAIR/back_hair"
+  "parte": "Hair Rear"
  },
  {
   "file": "CoffeeBean_14",
-  "rect": [
+  "hueco": [
    5,
    1376,
    731,
    1995
   ],
-  "silhouette": [
-   38,
-   1427,
-   698,
-   1989
+  "parte": "Hair Bang (casquete/flequillo)"
+ },
+ {
+  "file": "CoffeeBean_14",
+  "hueco": [
+   1669,
+   12,
+   1819,
+   80
   ],
-  "part": "Hair Bang",
-  "piece": "HAIR/front_hair_bangs"
+  "parte": "Brows L (recuadro Mask)"
+ },
+ {
+  "file": "CoffeeBean_14",
+  "hueco": [
+   1825,
+   12,
+   1976,
+   80
+  ],
+  "parte": "Brows R (recuadro Mask)"
+ },
+ {
+  "file": "CoffeeBean_14",
+  "hueco": [
+   1216,
+   5,
+   1281,
+   292
+  ],
+  "parte": "Hair Ahoge (barra fina) [incierto]"
  },
  {
   "file": "CoffeeBean_15",
-  "rect": [
+  "hueco": [
    5,
    425,
    474,
    778
   ],
-  "silhouette": [
-   31,
-   426,
-   460,
-   756
-  ],
-  "part": "Hair Side <<",
-  "piece": "HAIR/side_lock_L"
+  "parte": "Mechon frontal L"
  },
  {
   "file": "CoffeeBean_15",
-  "rect": [
+  "hueco": [
    1295,
    712,
    1764,
    1065
   ],
-  "silhouette": [
-   1321,
-   713,
-   1750,
-   1043
+  "parte": "Mechon frontal R"
+ },
+ {
+  "file": "CoffeeBean_15",
+  "hueco": [
+   719,
+   963,
+   845,
+   1103
   ],
-  "part": "Hair Side >>",
-  "piece": "HAIR/side_lock_R"
+  "parte": "Cheek L"
+ },
+ {
+  "file": "CoffeeBean_15",
+  "hueco": [
+   902,
+   963,
+   1028,
+   1103
+  ],
+  "parte": "Cheek R"
+ },
+ {
+  "file": "CoffeeBean_15",
+  "hueco": [
+   1794,
+   1073,
+   1988,
+   1278
+  ],
+  "parte": "Outfit Outer (chaqueta L+R)"
+ },
+ {
+  "file": "CoffeeBean_15",
+  "hueco": [
+   1794,
+   1284,
+   1988,
+   1489
+  ],
+  "parte": "Outfit Inner (torso)"
+ },
+ {
+  "file": "CoffeeBean_15",
+  "hueco": [
+   1794,
+   1495,
+   1855,
+   1651
+  ],
+  "parte": "Leg L"
+ },
+ {
+  "file": "CoffeeBean_15",
+  "hueco": [
+   1119,
+   838,
+   1289,
+   1073
+  ],
+  "parte": "Nose [incierto]"
  },
  {
   "file": "CoffeeBean_16",
-  "rect": [
-   1542,
-   1349,
-   1952,
-   1537
+  "hueco": [
+   1414,
+   1550,
+   1531,
+   1706
   ],
-  "silhouette": [
-   1571,
-   1373,
-   1923,
-   1525
-  ],
-  "part": "Cheek (par)",
-  "piece": "FACE/blush_L"
+  "parte": "Eye L"
  },
  {
   "file": "CoffeeBean_16",
-  "rect": [
-   839,
-   1373,
-   1108,
-   1547
+  "hueco": [
+   1537,
+   1550,
+   1654,
+   1706
   ],
-  "silhouette": [
-   840,
-   1394,
-   1099,
-   1538
-  ],
-  "part": "Eye L",
-  "piece": "EYES/eye_open_L"
+  "parte": "Eye R"
  },
  {
   "file": "CoffeeBean_16",
-  "rect": [
-   1114,
-   1370,
-   1384,
-   1544
+  "hueco": [
+   1917,
+   1700,
+   1978,
+   1856
   ],
-  "silhouette": [
-   1116,
-   1391,
-   1374,
-   1535
-  ],
-  "part": "Eye R",
-  "piece": "EYES/eye_open_R"
+  "parte": "Leg R"
  },
  {
   "file": "CoffeeBean_16",
-  "rect": [
+  "hueco": [
    1722,
    1078,
    1874,
    1343
   ],
-  "silhouette": [
-   1731,
-   1095,
-   1862,
-   1338
-  ],
-  "part": "Ear L",
-  "piece": "FACE/ear_L"
+  "parte": "Ear L [incierto]"
  },
  {
   "file": "CoffeeBean_16",
-  "rect": [
+  "hueco": [
    291,
    931,
    443,
    1195
   ],
-  "silhouette": [
-   301,
-   947,
-   432,
-   1190
+  "parte": "Ear R [incierto]"
+ },
+ {
+  "file": "CoffeeBean_15",
+  "hueco": [
+   719,
+   963,
+   845,
+   1103
   ],
-  "part": "Ear R",
-  "piece": "FACE/ear_R"
+  "parte": "Cheek L"
+ },
+ {
+  "file": "CoffeeBean_15",
+  "hueco": [
+   902,
+   963,
+   1028,
+   1103
+  ],
+  "parte": "Cheek R"
+ },
+ {
+  "file": "CoffeeBean_15",
+  "hueco": [
+   1296,
+   1071,
+   1788,
+   1651
+  ],
+  "parte": "Hair Side (herradura) [incierto: usa textura del cabello trasero]"
  }
 ]
