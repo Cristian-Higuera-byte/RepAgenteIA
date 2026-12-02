@@ -1,0 +1,257 @@
+{
+ "scale": 0.85,
+ "pieces": {
+  "back_hair": {
+   "group": "HAIR",
+   "x": 0,
+   "y": 0,
+   "w": 497,
+   "h": 743
+  },
+  "head_base": {
+   "group": "FACE",
+   "x": 505,
+   "y": 0,
+   "w": 608,
+   "h": 646
+  },
+  "torso_top_corset": {
+   "group": "BODY",
+   "x": 1121,
+   "y": 0,
+   "w": 382,
+   "h": 545
+  },
+  "jacket_R_flame_band": {
+   "group": "BODY",
+   "x": 1511,
+   "y": 0,
+   "w": 289,
+   "h": 532
+  },
+  "jacket_L": {
+   "group": "BODY",
+   "x": 0,
+   "y": 751,
+   "w": 269,
+   "h": 530
+  },
+  "ahoge_long": {
+   "group": "HAIR",
+   "x": 277,
+   "y": 751,
+   "w": 121,
+   "h": 488
+  },
+  "front_hair_bangs": {
+   "group": "HAIR",
+   "x": 406,
+   "y": 751,
+   "w": 517,
+   "h": 385
+  },
+  "boot_R": {
+   "group": "BODY",
+   "x": 931,
+   "y": 751,
+   "w": 229,
+   "h": 358
+  },
+  "boot_L": {
+   "group": "BODY",
+   "x": 1168,
+   "y": 751,
+   "w": 227,
+   "h": 354
+  },
+  "side_lock_L": {
+   "group": "HAIR",
+   "x": 1403,
+   "y": 751,
+   "w": 160,
+   "h": 331
+  },
+  "side_lock_R": {
+   "group": "HAIR",
+   "x": 1571,
+   "y": 751,
+   "w": 158,
+   "h": 323
+  },
+  "belt_buckle": {
+   "group": "BODY",
+   "x": 0,
+   "y": 1289,
+   "w": 663,
+   "h": 283
+  },
+  "leg_knee_L": {
+   "group": "BODY",
+   "x": 671,
+   "y": 1289,
+   "w": 187,
+   "h": 282
+  },
+  "leg_knee_R": {
+   "group": "BODY",
+   "x": 866,
+   "y": 1289,
+   "w": 191,
+   "h": 282
+  },
+  "belt_pouch_double": {
+   "group": "BODY",
+   "x": 1065,
+   "y": 1289,
+   "w": 253,
+   "h": 221
+  },
+  "shorts_stripes": {
+   "group": "BODY",
+   "x": 1326,
+   "y": 1289,
+   "w": 428,
+   "h": 204
+  },
+  "ear_R": {
+   "group": "FACE",
+   "x": 0,
+   "y": 1580,
+   "w": 306,
+   "h": 181
+  },
+  "ear_L": {
+   "group": "FACE",
+   "x": 314,
+   "y": 1580,
+   "w": 306,
+   "h": 180
+  },
+  "iris_L": {
+   "group": "EYES",
+   "x": 628,
+   "y": 1580,
+   "w": 146,
+   "h": 164
+  },
+  "iris_R": {
+   "group": "EYES",
+   "x": 782,
+   "y": 1580,
+   "w": 143,
+   "h": 162
+  },
+  "blush_L": {
+   "group": "FACE",
+   "x": 933,
+   "y": 1580,
+   "w": 153,
+   "h": 150
+  },
+  "blush_R": {
+   "group": "FACE",
+   "x": 1094,
+   "y": 1580,
+   "w": 153,
+   "h": 150
+  },
+  "eyelid_upper_L": {
+   "group": "EYES",
+   "x": 1255,
+   "y": 1580,
+   "w": 403,
+   "h": 128
+  },
+  "eyelid_upper_R": {
+   "group": "EYES",
+   "x": 0,
+   "y": 1769,
+   "w": 403,
+   "h": 128
+  },
+  "eye_open_L": {
+   "group": "EYES",
+   "x": 411,
+   "y": 1769,
+   "w": 242,
+   "h": 125
+  },
+  "eye_open_R": {
+   "group": "EYES",
+   "x": 661,
+   "y": 1769,
+   "w": 243,
+   "h": 125
+  },
+  "nose": {
+   "group": "FACE",
+   "x": 912,
+   "y": 1769,
+   "w": 61,
+   "h": 88
+  },
+  "brow_R": {
+   "group": "FACE",
+   "x": 981,
+   "y": 1769,
+   "w": 377,
+   "h": 76
+  },
+  "brow_L": {
+   "group": "FACE",
+   "x": 1366,
+   "y": 1769,
+   "w": 377,
+   "h": 75
+  },
+  "eyelash_closed_L": {
+   "group": "EYES",
+   "x": 1751,
+   "y": 1769,
+   "w": 206,
+   "h": 68
+  },
+  "eyelash_closed_R": {
+   "group": "EYES",
+   "x": 0,
+   "y": 1905,
+   "w": 204,
+   "h": 68
+  },
+  "eye_closed_L": {
+   "group": "EYES",
+   "x": 212,
+   "y": 1905,
+   "w": 235,
+   "h": 66
+  },
+  "eye_closed_R": {
+   "group": "EYES",
+   "x": 455,
+   "y": 1905,
+   "w": 237,
+   "h": 66
+  },
+  "eyelid_lower_L": {
+   "group": "EYES",
+   "x": 700,
+   "y": 1905,
+   "w": 215,
+   "h": 60
+  },
+  "eyelid_lower_R": {
+   "group": "EYES",
+   "x": 923,
+   "y": 1905,
+   "w": 216,
+   "h": 60
+  },
+  "mole": {
+   "group": "FACE",
+   "x": 1147,
+   "y": 1905,
+   "w": 17,
+   "h": 17
+  }
+ }
+}
