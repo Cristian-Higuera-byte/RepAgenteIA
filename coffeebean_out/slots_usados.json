@@ -2,16 +2,6 @@
  {
   "file": "CoffeeBean_14",
   "hueco": [
-   724,
-   6,
-   1210,
-   415
-  ],
-  "parte": "Hair Framing (flequillo, campana)"
- },
- {
-  "file": "CoffeeBean_14",
-  "hueco": [
    5,
    1376,
    731,
@@ -52,22 +42,22 @@
  {
   "file": "CoffeeBean_15",
   "hueco": [
-   5,
-   425,
-   474,
-   778
+   1119,
+   661,
+   1286,
+   832
   ],
-  "parte": "Mechon frontal L"
+  "parte": "Mechon largo L (hueco fino)"
  },
  {
   "file": "CoffeeBean_15",
   "hueco": [
-   1295,
-   712,
-   1764,
-   1065
+   1119,
+   838,
+   1289,
+   1073
   ],
-  "parte": "Mechon frontal R"
+  "parte": "Mechon largo R (hueco fino)"
  },
  {
   "file": "CoffeeBean_15",
@@ -122,32 +112,42 @@
  {
   "file": "CoffeeBean_15",
   "hueco": [
-   1119,
-   838,
-   1289,
-   1073
+   1295,
+   712,
+   1764,
+   1065
   ],
-  "parte": "Nose (incierto)"
+  "parte": "Ear R (recuadro verde con R)"
  },
  {
   "file": "CoffeeBean_15",
   "hueco": [
-   1132,
-   1079,
-   1289,
-   1241
+   5,
+   425,
+   474,
+   778
   ],
-  "parte": "Ear R (bell con R)"
+  "parte": "Ear L (recuadro verde)"
  },
  {
-  "file": "CoffeeBean_15",
+  "file": "CoffeeBean_16",
   "hueco": [
-   1132,
-   1247,
-   1289,
-   1409
+   1114,
+   1370,
+   1384,
+   1544
   ],
-  "parte": "Ear L (bell)"
+  "parte": "Eye white L (recuadro grande)"
+ },
+ {
+  "file": "CoffeeBean_16",
+  "hueco": [
+   1390,
+   1353,
+   1536,
+   1544
+  ],
+  "parte": "Eye white R (recuadro grande)"
  },
  {
   "file": "CoffeeBean_16",
@@ -157,7 +157,7 @@
    1531,
    1706
   ],
-  "parte": "Eye L (blanco + iris)"
+  "parte": "Eye iris L"
  },
  {
   "file": "CoffeeBean_16",
@@ -167,7 +167,7 @@
    1654,
    1706
   ],
-  "parte": "Eye R (blanco + iris)"
+  "parte": "Eye iris R"
  },
  {
   "file": "CoffeeBean_16",
@@ -217,6 +217,6 @@
    1788,
    1651
   ],
-  "parte": "Herradura CoffeeBean_15 (incierto)"
+  "parte": "Hair Bang Extended (herradura, flequillo delantero)"
  }
 ]

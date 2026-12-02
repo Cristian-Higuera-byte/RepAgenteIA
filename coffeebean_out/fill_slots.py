@@ -24,28 +24,36 @@ def eye_with_sclera(iris):
     ir=iris.resize((int(W*.82*S),int(W*.82*S*iris.height/iris.width)),Image.LANCZOS)
     c.alpha_composite(ir,((W*S-ir.width)//2,int(H*S*0.50-ir.height/2)))
     return c.resize((W,H),Image.LANCZOS)
-leg_L=stack(piece("BODY/leg_knee_L"),piece("BODY/boot_L")); leg_R=stack(piece("BODY/leg_knee_R"),piece("BODY/boot_R"))
+import sys; sys.path.insert(0,"/home/user/RepAgenteIA/chibi_final")
+from lib import load, fg_mask, to_rgba
+_rgb=load(BASE+"images/49.jpg"); _fg=fg_mask(_rgb); _a=to_rgba(_rgb,_fg); _im=Image.fromarray(_a,"RGBA")
+_h=_im.width//2
+def _crop(im): return im.crop(im.getbbox())
+leg_L=_crop(_im.crop((0,0,_h,_im.height))); leg_R=_crop(_im.crop((_h,0,_im.width,_im.height)))
 jackets=pair(piece("BODY/jacket_L"),piece("BODY/jacket_R_flame_band"))
-eyeL=eye_with_sclera(piece("EYES/iris_L")); eyeR=eye_with_sclera(piece("EYES/iris_R"))
+def sclera():
+    W,H=300,170; S=4; c=Image.new("RGBA",(W*S,H*S),(0,0,0,0)); d=ImageDraw.Draw(c)
+    d.ellipse([6*S,6*S,(W-6)*S,(H-6)*S],fill=(252,252,255,255),outline=OL,width=7*S); return c.resize((W,H),Image.LANCZOS)
+scl=sclera()
 # (archivo, punto, imagen, nombre, opciones)  opciones: anchor='top' | fill=True (estira al hueco)
 SLOTS=[
- (14,(970,200),piece("HAIR/front_hair_bangs"),"Hair Framing (flequillo, campana)",{}),
  (14,(364,1700),piece("HAIR/front_hair_bangs"),"Hair Side (masa de pelo tras la cara)",{}),
  (14,(1744,46),piece("FACE/brow_L"),"Brows L",{}),
  (14,(1900,46),piece("FACE/brow_R"),"Brows R",{}),
  (14,(1254,150),piece("HAIR/ahoge_long"),"Hair Ahoge (incierto)",{}),
- (15,(240,600),piece("HAIR/side_lock_L"),"Mechon frontal L",{}),
- (15,(1530,890),piece("HAIR/side_lock_R"),"Mechon frontal R",{}),
+ (15,(1202,746),piece("HAIR/side_lock_L"),"Mechon largo L (hueco fino)",{}),
+ (15,(1204,955),piece("HAIR/side_lock_R"),"Mechon largo R (hueco fino)",{}),
  (15,(782,1033),piece("FACE/blush_L"),"Cheek L",{}),
  (15,(965,1033),piece("FACE/blush_R"),"Cheek R",{}),
  (15,(1890,1175),jackets,"Outfit Outer (chaqueta)",{"anchor":"top"}),
  (15,(1890,1385),piece("BODY/torso_top_corset"),"Outfit Inner (torso)",{}),
  (15,(1824,1573),leg_L,"Leg L",{"fill":True}),
- (15,(1204,955),piece("FACE/nose"),"Nose (incierto)",{}),
- (15,(1210,1160),piece("FACE/ear_R").rotate(90,expand=True),"Ear R (bell con R)",{}),
- (15,(1217,1330),piece("FACE/ear_L").rotate(-90,expand=True),"Ear L (bell)",{}),
- (16,(1472,1628),eyeL,"Eye L (blanco + iris)",{}),
- (16,(1595,1628),eyeR,"Eye R (blanco + iris)",{}),
+ (15,(1530,890),piece("FACE/ear_R").rotate(90,expand=True),"Ear R (recuadro verde con R)",{}),
+ (15,(240,600),piece("FACE/ear_L").rotate(-90,expand=True),"Ear L (recuadro verde)",{}),
+ (16,(1250,1457),scl,"Eye white L (recuadro grande)",{}),
+ (16,(1463,1448),scl,"Eye white R (recuadro grande)",{}),
+ (16,(1472,1628),piece("EYES/iris_L"),"Eye iris L",{}),
+ (16,(1595,1628),piece("EYES/iris_R"),"Eye iris R",{}),
  (16,(1947,1778),leg_R,"Leg R",{"fill":True}),
 ]
 def rect_at(rects,pt):
@@ -94,7 +102,7 @@ def silhouette_fill(f,pt,hairpiece,name,crop=None):
 # Hair Rear: la U oscura de CoffeeBean_14 con el cabello trasero (la parte baja con puntas rosadas)
 silhouette_fill(14,(1100,1710),piece("HAIR/back_hair"),"Hair Rear (cabello trasero)")
 # herradura de CoffeeBean_15 (se mantiene de la v2)
-silhouette_fill(15,(1540,1360),piece("HAIR/back_hair"),"Herradura CoffeeBean_15 (incierto)",crop=(.22,.12,.78,.80))
+silhouette_fill(15,(1540,1360),piece("HAIR/front_hair_bangs"),"Hair Bang Extended (herradura, flequillo delantero)")
 for f,im in out.items():
     im.save(f"/home/user/RepAgenteIA/coffeebean_out/CoffeeBean_{f}.png")
     chk=Image.new("RGBA",im.size,(120,150,180,255)); chk.alpha_composite(im); chk.convert("RGB").resize((1000,1000)).save(BASE+f"scratchpad/chk_{f}.png")
