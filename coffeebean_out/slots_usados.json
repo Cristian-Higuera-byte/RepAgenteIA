@@ -112,32 +112,12 @@
  {
   "file": "CoffeeBean_16",
   "hueco": [
-   839,
-   1373,
-   1108,
-   1547
-  ],
-  "parte": "Eye white L (diseno 3a imagen)"
- },
- {
-  "file": "CoffeeBean_16",
-  "hueco": [
-   1114,
-   1370,
-   1384,
-   1544
-  ],
-  "parte": "Eye white R (diseno 3a imagen)"
- },
- {
-  "file": "CoffeeBean_16",
-  "hueco": [
    1414,
    1550,
    1531,
    1706
   ],
-  "parte": "Eye iris L"
+  "parte": "Eye L (diseno 3a imagen completo)"
  },
  {
   "file": "CoffeeBean_16",
@@ -147,7 +127,7 @@
    1654,
    1706
   ],
-  "parte": "Eye iris R"
+  "parte": "Eye R (diseno 3a imagen completo)"
  },
  {
   "file": "CoffeeBean_16",
@@ -157,7 +137,7 @@
    610,
    1395
   ],
-  "parte": "Ear 2 (R, recuadro celeste izquierdo en pantalla)"
+  "parte": "Ear 2 (R, mismo modelo y direccion)"
  },
  {
   "file": "CoffeeBean_16",
