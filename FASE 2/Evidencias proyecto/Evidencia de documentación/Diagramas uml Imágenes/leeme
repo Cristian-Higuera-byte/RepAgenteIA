@@ -1,0 +1,25 @@
+DIAGRAMAS UML - RepAgenteIA
+Proyecto APT PTY4614 - Duoc UC - Cristian Higuera y Joaquín Allendes
+
+Esta carpeta contiene, como imágenes, los 8 diagramas UML del documento
+"Diagramas_UML.docx" (Evidencia de documentación, Fase 2). Los números de
+figura y los nombres son los mismos del documento.
+
+1. DIAGRAMAS DE CASOS DE USO (3)
+   Figura_01_Casos_de_uso_Acceso_y_cuenta.png
+   Figura_02_Casos_de_uso_Mercado_operacion_y_copy_trading.png
+   Figura_03_Casos_de_uso_Agente_de_IA_y_soporte.png
+
+2. DIAGRAMAS DE CLASES (2)
+   Figura_04_Clases_Agente_modelo_memoria_y_herramientas.png
+   Figura_05_Clases_Ordenes_servidor_de_precios_y_acceso_a_datos.png
+
+3. DIAGRAMAS DE SECUENCIA (2)
+   Figura_06_Secuencia_Propuesta_y_confirmacion_de_orden.png
+   Figura_07_Secuencia_Registro_y_verificacion_de_correo.png
+
+4. DIAGRAMA DE COMPONENTES (1)
+   Figura_08_Componentes_de_la_plataforma.png
+
+Total: 8 diagramas de 4 tipos (casos de uso, clases, secuencia y componentes).
+Documento completo con la explicación de cada diagrama: Diagramas_UML.docx
