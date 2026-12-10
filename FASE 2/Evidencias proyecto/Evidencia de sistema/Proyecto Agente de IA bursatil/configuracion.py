@@ -78,6 +78,7 @@ PERFIL_POR_DEFECTO = "analisis"
 # ──────────────────────────────────────────────────────────────
 # Comportamiento del agente
 # ──────────────────────────────────────────────────────────────
+MAX_LLAMADAS_HERRAMIENTAS_TURNO = 24   # tope TOTAL de llamadas a herramientas en un turno (el modelo puede pedir muchas en paralelo en cada ciclo)
 MAX_ITERACIONES_HERRAMIENTAS = 8   # tope de ciclos "llamar herramienta → razonar" por consulta
 TIEMPO_ESPERA_LLM_SEGUNDOS = 120              # segundos máximos de espera por cada respuesta del modelo
 REINTENTOS_LLM = 3                 # reintentos automáticos ante fallos de red o del servicio
@@ -108,9 +109,6 @@ PLAN_MODO_LOCAL = "avanzado"
 # «Contratar» solo deja registrado el interés del usuario. True (PLANES_LIBRES=true en el .env): cualquiera puede pasar a cualquier plan sin pagar, para probar cuotas
 # y funciones en desarrollo (con el saldo virtual de la Billetera y el selector de plan del Laboratorio).
 PLANES_LIBRES: bool = os.getenv("PLANES_LIBRES", "").strip().lower() in ("1", "true", "si", "sí", "yes")
-# Correos de los administradores (root), separados por comas, en la variable ROOT_CORREOS del .env. Los root ven las secciones internas (hoy, el Laboratorio). El rol también
-# puede darse en la base de datos (columna `rol` de `usuarios`, herramientas/sql/roles.sql); ver herramientas/roles.py.
-ROOT_CORREOS: frozenset = frozenset(c.strip().lower() for c in os.getenv("ROOT_CORREOS", "").split(",") if c.strip())
 # reCAPTCHA de Google en los formularios públicos y sensibles (herramientas/recaptcha.py). v3 puntúa en silencio cada envío y v2 (el casillero «No soy un robot») se pide solo si el
 # puntaje es bajo. Las claves se crean en google.com/recaptcha/admin (una para v3 y otra para v2 casillero, con los dominios de la plataforma) y se ponen en el .env: la clave del
 # sitio es pública y la secreta no debe salir del servidor. Con las cuatro puestas la protección se exige; sin ellas queda apagada (desarrollo).
@@ -139,7 +137,11 @@ OPERAR_EN_CUENTA_REAL: bool = os.getenv("OPERAR_EN_CUENTA_REAL", "false").strip(
 # cuales una copia que quedó a medias (sin confirmar) se da por interrumpida y no se reintenta; liquidacion_dias: cada cuántos días se liquida la comisión de rendimiento.
 COPYTRADING: dict = {"dias_minimos": 30, "operaciones_minimas": 20, "max_estrategias": 3, "comision_max": 30.0, "comision_defecto": 20.0, "inversion_minima": 50.0,
                      "categorias": ["Forex", "Índices", "Criptomonedas", "Materias primas", "Metales", "Acciones", "Mixta"],
-                     "max_copias_por_inversor": 5, "espera_motor_s": 15, "pendiente_vence_s": 120, "liquidacion_dias": 30}
+                     "max_copias_por_inversor": 5, "espera_motor_s": 15, "pendiente_vence_s": 120, "liquidacion_dias": 30,
+                     "cierre_plazo_s": 900}   # tiempo que el motor reintenta cerrar las posiciones de una copia antes de pedir intervención manual
+# Archivos que el agente genera para cada usuario (reportes y gráficos), en su carpeta privada (herramientas/archivos_privados.py): días que se conservan, cantidad máxima por usuario y tamaño máximo de
+# un archivo para mostrarlo o descargarlo (MB).
+ARCHIVOS_USUARIO: dict = {"retencion_dias": 7, "maximo_por_usuario": 200, "tamano_maximo_mb": 10}
 # Porcentaje de uso desde el cual la barra se pone en ámbar (aviso) y desde el que se pone en rojo.
 UMBRAL_AVISO_PCT = 70
 UMBRAL_CRITICO_PCT = 90

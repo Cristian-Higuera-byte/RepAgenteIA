@@ -1,32 +1,38 @@
-# Sitio Web Creado por Piña y Jara Transportes y Servicios Ltda.
-# Dirección: José Joaquín Prieto #5373 -
-# San Miguel - Santiago - Chile
-# contacto.pinayjara@gmail.com
-# https://www.pinayjara.cl
-# Creado, Programado y Diseñado por Piña y Jara
-# Transportes y Servicios Ltda.
-
-# Dependencias del sistema. Instalar con:  python -m pip install -r requirements.txt
-# (La lista anterior mezclaba comandos `pip install` con paquetes y no se podía instalar así.)
-streamlit>=1.42
+# requirements.txt: dependencias de la plataforma, una por línea (solo paquetes: nada de comandos `pip install`).
+# Instalación limpia:  python -m pip install -r requirements.txt
+# Las versiones de Streamlit y sus componentes van fijas (el hallazgo de SSRF de Streamlit en Windows se corrigió en 1.54.0); el resto
+# lleva un mínimo. Para fijar TODO tal como está en producción: `pip freeze > requirements.lock.txt` en el servidor y guardarlo.
+streamlit==1.64.0
+streamlit-lightweight-charts==0.7.20
+streamlit-option-menu==0.4.0
+streamlit-shadcn-ui==1.4.0
+yfinance>=0.2.40
 pandas>=2.0.0
 numpy>=1.24.0
 requests>=2.31.0
 websockets>=12.0
-yfinance>=0.2.40
-python-dotenv>=1.0.0
-openai>=1.40.0
-supabase>=2.0.0
-psycopg2-binary>=2.9
-cryptography>=42.0.0
-matplotlib>=3.8.0
+python-dotenv
+cryptography
+curl_cffi
+matplotlib
+plotly
+groq
+openai
+supabase
+psycopg2-binary
+uvicorn
+starlette
+httpx
+beautifulsoup4
+lxml
+python-multipart
+PyJWT
+Authlib>=1.3.2
+tzdata>=2024.1 ; sys_platform == "win32"
+# Solo con el puente de MetaTrader 5 (Windows con el terminal instalado): python -m pip install MetaTrader5
+
+# Añadidas por el equipo (imports directos del código)
 certifi>=2024.2.2
 trafilatura>=1.8.0
-curl_cffi>=0.7.0
-# Zonas horarias en Windows (reinicio semanal de la cuota de la IA).
-tzdata>=2024.1
-# «Continuar con Google» (st.login de Streamlit necesita Authlib). Sin él, el botón no se muestra.
-Authlib>=1.3.2
-
 # Solo con MetaTrader 5 (PROVEEDOR=mt5): el paquete existe únicamente en Windows.
 MetaTrader5>=5.0.45; sys_platform == "win32"

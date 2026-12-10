@@ -15,9 +15,9 @@
 test_seguridad_v01_v03_v06_v07.py
 ---------------------------------
 Pruebas de aceptación de la auditoría de seguridad para los hallazgos V01 (propuestas aisladas por usuario y cuenta), V03 (la API de precios exige
-credencial incluso en modo legado), V06 (la sesión ya no viaja en la dirección y las revocaciones sobreviven a un fallo del almacenamiento) y V07
-(el token de datos se revoca al cerrar sesión o cambiar la contraseña). No usan red: el bróker, la base y el servidor se reemplazan por dobles.
-V05 (idempotencia ante reintentos y reinicios) sigue abierto y no se prueba aquí.
+sesión incluso en modo legado), V06 (la sesión viaja solo en una cookie HttpOnly emitida por el servidor, canjeando un boleto firmado de un solo uso)
+y V07 (cerrar sesión o cambiar la contraseña invalida las peticiones y corta los canales en vivo). No usan red: el bróker, la base y el servidor se
+reemplazan por dobles. V05 (idempotencia ante reintentos y reinicios) se prueba en test_idempotencia_v05.py.
 """
 import threading
 import time
@@ -25,7 +25,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from herramientas import almacen_sesiones, token_datos
+from herramientas import almacen_sesiones, boleto_sesion, sesion_persistente
 from herramientas.backends import sesiones_capital
 from nucleo_agente.ordenes import base_datos, propuestas, tablero
 from servidor_precios import manejador as modulo_manejador
@@ -73,23 +73,33 @@ def _proponer():
 @pytest.fixture
 def secreto(monkeypatch):
     monkeypatch.setenv("SERVIDOR_SECRETO", "s" * 40)
-    token_datos._memoria.clear()
+    boleto_sesion._usados.clear()
     yield
-    token_datos._memoria.clear()
+    boleto_sesion._usados.clear()
 
 
 @pytest.fixture
-def base_revocaciones(secreto, cliente_memoria, monkeypatch):
-    monkeypatch.setattr(token_datos, "_cliente", lambda: cliente_memoria)
-    return cliente_memoria
+def sesiones(monkeypatch):
+    """Sesiones guardadas simuladas: `sesiones[token] = {...}` es una sesión vigente; `estado["incierto"]` simula la base caída."""
+    guardadas, estado = {}, {"incierto": False}
+
+    def consultar(token, memoria_s=0):
+        if estado["incierto"]:
+            return {"usuario": guardadas.get(token), "incierto": True}
+        return {"usuario": guardadas.get(token), "incierto": False}
+
+    monkeypatch.setattr(sesion_persistente, "consultar", consultar)
+    guardadas["_estado"] = estado
+    return guardadas
 
 
 class _Peticion:
     """Doble mínimo de la petición HTTP: ejecuta `Manejador._identificar` real sin abrir ningún socket."""
     _identificar = Manejador._identificar
 
-    def __init__(self, ruta):
+    def __init__(self, ruta, cookie=""):
         self.path = ruta
+        self.headers = {"Cookie": cookie} if cookie else {}
         self.respuestas = []
 
     def _rechazar(self, codigo, mensaje):
@@ -166,43 +176,50 @@ def test_v01_sin_usuario_no_se_pueden_crear_propuestas(bd_temporal, validacion_o
         _proponer()
 
 
-# ── V03: la API exige credencial también en modo legado ───────────────────────────────
+# ── V03: la API exige sesión también en modo legado ───────────────────────────────────
 
-def test_v03_en_multiusuario_sin_token_responde_401(secreto, multiusuario):
-    peticion = _Peticion("/ticks?s=XAUUSD")
+def test_v03_en_multiusuario_sin_cookie_responde_401(secreto, multiusuario):
+    peticion = _Peticion("/t/demo/ticks?s=XAUUSD")
     assert peticion._identificar() is None
     assert peticion.respuestas[0][0] == 401
 
 
-def test_v03_en_multiusuario_un_token_falsificado_responde_401(secreto, multiusuario):
-    valido = token_datos.emitir(1, True)
-    carga, firma = valido.split(".")
-    for falso in (f"{carga}.{'0' * len(firma)}", "basura", f"{carga}x.{firma}"):
-        peticion = _Peticion(f"/t/{falso}/ticks")
+def test_v03_en_multiusuario_una_cookie_falsificada_responde_401(secreto, multiusuario, sesiones):
+    for falsa in ("pj_sesion=basura", "pj_sesion=", "otra=1"):
+        peticion = _Peticion("/t/demo/ticks", falsa)
         assert peticion._identificar() is None
         assert peticion.respuestas[0][0] == 401
 
 
-def test_v03_en_modo_legado_una_mutacion_sin_token_responde_401(secreto, monkeypatch):
+def test_v03_en_multiusuario_una_direccion_sin_cuenta_responde_401(secreto, multiusuario, sesiones):
+    sesiones["tok"] = {"id": 5, "nombre": "A", "email": "a@x"}
+    peticion = _Peticion("/ticks?s=XAUUSD", "pj_sesion=tok")
+    assert peticion._identificar() is None
+    assert peticion.respuestas[0][0] == 401
+
+
+def test_v03_en_modo_legado_una_mutacion_sin_cookie_responde_401(secreto, monkeypatch):
     monkeypatch.setattr(sesiones_capital, "MULTIUSUARIO", False)
     peticion = _Peticion("/orden")
     assert peticion._identificar(mutacion=True) is None
     assert peticion.respuestas[0][0] == 401
 
 
-def test_v03_en_modo_legado_una_mutacion_con_token_falsificado_responde_401(secreto, monkeypatch):
+def test_v03_en_modo_legado_una_mutacion_con_cookie_falsificada_responde_401(secreto, monkeypatch, sesiones):
     monkeypatch.setattr(sesiones_capital, "MULTIUSUARIO", False)
-    peticion = _Peticion("/t/falso.falso/orden")
+    peticion = _Peticion("/orden", "pj_sesion=falsa")
     assert peticion._identificar(mutacion=True) is None
     assert peticion.respuestas[0][0] == 401
 
 
-def test_v03_con_token_valido_pasa_y_la_ruta_queda_sin_el_token(base_revocaciones, multiusuario):
-    token = token_datos.emitir(5, False)
-    peticion = _Peticion(f"/t/{token}/ticks?s=XAUUSD")
+def test_v03_con_cookie_valida_pasa_y_la_ruta_queda_sin_la_cuenta(secreto, multiusuario, sesiones):
+    sesiones["tok"] = {"id": 5, "nombre": "A", "email": "a@x"}
+    peticion = _Peticion("/t/real/ticks?s=XAUUSD", "pj_sesion=tok")
     assert peticion._identificar() == (5, False)
-    assert peticion.path == "/ticks?s=XAUUSD"       # el token no queda en la ruta que se registra
+    assert peticion.path == "/ticks?s=XAUUSD"
     assert peticion.respuestas == []
+    peticion = _Peticion("/t/demo/ticks", "pj_sesion=tok")
+    assert peticion._identificar() == (5, True)
 
 
 def test_v03_la_ruta_de_salud_es_publica(multiusuario):
@@ -218,13 +235,48 @@ def test_v03_un_origen_ajeno_no_esta_autorizado():
     assert Manejador._origen_local(manejador) is False
 
 
-# ── V06: la sesión no viaja en la dirección y la revocación es verificable ───────────
+# ── V06: la sesión no viaja en la dirección; la cookie la emite el servidor ─────────────
 
 def test_v06_la_sesion_ya_no_usa_el_parametro_s_de_la_direccion():
     ruta = modulo_manejador.__file__.replace("servidor_precios/manejador.py", "componentes_plataforma/acceso/sesion.py")
     codigo = open(ruta, encoding="utf-8").read()
-    assert 'del st.query_params["s"]' in codigo               # un ?s= antiguo se descarta
-    assert "st.query_params[\"s\"] =" not in codigo           # y nunca se vuelve a escribir
+    assert "st.query_params[\"s\"] =" not in codigo           # nunca se vuelve a escribir la sesión en la dirección
+
+
+def test_v06_el_boleto_se_canjea_una_sola_vez(secreto):
+    boleto = boleto_sesion.emitir("token-de-sesion", True)
+    assert boleto_sesion.canjear(boleto) == ("token-de-sesion", True)
+    assert boleto_sesion.canjear(boleto) is None
+
+
+def test_v06_un_boleto_alterado_o_vencido_no_se_acepta(secreto, monkeypatch):
+    boleto = boleto_sesion.emitir("tok", False)
+    carga, firma = boleto.split(".")
+    for falso in (f"{carga}.{'0' * len(firma)}", "basura", f"{carga}x.{firma}", ""):
+        assert boleto_sesion.canjear(falso) is None
+    boleto = boleto_sesion.emitir("tok", False)
+    ahora = time.time()
+    monkeypatch.setattr(boleto_sesion.time, "time", lambda: ahora + boleto_sesion.VIDA_BOLETO_S + 5)
+    assert boleto_sesion.canjear(boleto) is None
+
+
+def test_v06_sin_secreto_no_se_emite_ningun_boleto(monkeypatch):
+    monkeypatch.delenv("SERVIDOR_SECRETO", raising=False)
+    assert boleto_sesion.emitir("tok", True) == ""
+
+
+def test_v06_la_cookie_sale_httponly_samesite_y_secure_sin_domain():
+    texto = boleto_sesion.cabecera_set_cookie("tok", 3600, True)
+    assert "HttpOnly" in texto and "SameSite=Lax" in texto and "Secure" in texto and "Path=/" in texto
+    assert "Domain" not in texto and "Max-Age=3600" in texto
+    assert "Max-Age" not in boleto_sesion.cabecera_set_cookie("tok", None, False)      # cookie de sesión del navegador
+    assert "Secure" not in boleto_sesion.cabecera_set_cookie("tok", 3600, False)       # sin HTTPS (desarrollo)
+    assert "Max-Age=0" in boleto_sesion.cabecera_set_cookie("", 0, True)               # así se borra
+
+
+def test_v06_se_lee_la_cookie_de_sesion_dentro_de_una_cabecera():
+    assert boleto_sesion.leer_cookie("otra=1; pj_sesion=abc; x=2") == "abc"
+    assert boleto_sesion.leer_cookie("otra=1") == "" and boleto_sesion.leer_cookie("\x00\xff;;") == ""
 
 
 def test_v06_cerrar_en_todos_borra_las_sesiones_del_usuario_y_anota_el_instante():
@@ -240,82 +292,44 @@ def test_v06_cerrar_en_todos_borra_las_sesiones_del_usuario_y_anota_el_instante(
     almacen_sesiones._sesiones.clear()
 
 
-def test_v06_cerrar_una_sesion_no_invalida_la_de_otro_dispositivo(base_revocaciones):
-    h1, h2 = token_datos.huella_sesion("cookie-1"), token_datos.huella_sesion("cookie-2")
-    t1 = token_datos.leer(token_datos.emitir(3, True, sesion=h1))
-    t2 = token_datos.leer(token_datos.emitir(3, True, sesion=h2))
-    assert token_datos.revocar_sesion(3, h1) is True
-    assert token_datos.esta_revocado(t1) is True
-    assert token_datos.esta_revocado(t2) is False
+# ── V07: con la sesión cerrada las peticiones se rechazan y los canales en vivo se cortan ──
 
-
-def test_v06_si_el_almacenamiento_falla_al_revocar_no_se_declara_exito(secreto, monkeypatch):
-    class Roto:
-        def table(self, nombre):
-            raise RuntimeError("base caída")
-    monkeypatch.setattr(token_datos, "_cliente", lambda: Roto())
-    assert token_datos.revocar_usuario(3) is False
-    assert token_datos.revocar_sesion(3, "abc") is False
-
-
-def test_v06_sin_base_configurada_la_revocacion_informa_fallo(secreto, monkeypatch):
-    monkeypatch.setattr(token_datos, "_cliente", lambda: None)
-    assert token_datos.revocar_usuario(3) is False
-
-
-# ── V07: el token de datos se revoca y los flujos se cortan ───────────────────────────
-
-def test_v07_cerrar_todas_las_sesiones_invalida_los_tokens_anteriores(base_revocaciones):
-    antes = token_datos.leer(token_datos.emitir(4, True))
-    time.sleep(0.01)
-    assert token_datos.revocar_usuario(4) is True
-    assert token_datos.esta_revocado(antes) is True
-    time.sleep(0.01)
-    despues = token_datos.leer(token_datos.emitir(4, True))
-    assert token_datos.esta_revocado(despues) is False        # un inicio de sesión nuevo sí vale
-
-
-def test_v07_con_la_sesion_revocada_la_peticion_siguiente_se_rechaza(base_revocaciones, multiusuario):
-    token = token_datos.emitir(4, True)
-    assert _Peticion(f"/t/{token}/ticks")._identificar() == (4, True)
-    time.sleep(0.01)
-    token_datos.revocar_usuario(4)
-    peticion = _Peticion(f"/t/{token}/ticks")
+def test_v07_con_la_sesion_revocada_la_peticion_siguiente_se_rechaza(secreto, multiusuario, sesiones):
+    sesiones["tok"] = {"id": 4, "nombre": "A", "email": "a@x"}
+    assert _Peticion("/t/demo/ticks", "pj_sesion=tok")._identificar() == (4, True)
+    del sesiones["tok"]                                          # la persona cerró sesión (o cambió la contraseña)
+    peticion = _Peticion("/t/demo/ticks", "pj_sesion=tok")
     assert peticion._identificar() is None
-    assert peticion.respuestas == [(401, "sesión cerrada")]
+    assert peticion.respuestas[0] == (401, "sesión cerrada")
 
 
-def test_v07_si_no_se_puede_comprobar_la_revocacion_una_orden_se_rechaza_con_503(secreto, multiusuario, monkeypatch):
-    class Roto:
-        def table(self, nombre):
-            raise RuntimeError("base caída")
-    monkeypatch.setattr(token_datos, "_cliente", lambda: Roto())
-    token = token_datos.emitir(4, True)
-    orden = _Peticion(f"/t/{token}/orden")
-    assert orden._identificar(mutacion=True) is None
-    assert orden.respuestas[0][0] == 503
+def test_v07_si_no_se_puede_comprobar_una_orden_se_rechaza_con_503(secreto, multiusuario, sesiones):
+    sesiones["tok"] = {"id": 4, "nombre": "A", "email": "a@x"}
+    sesiones["_estado"]["incierto"] = True
+    peticion = _Peticion("/t/demo/orden", "pj_sesion=tok")
+    assert peticion._identificar(mutacion=True) is None
+    assert peticion.respuestas[0][0] == 503
+    assert _Peticion("/t/demo/ticks", "pj_sesion=tok")._identificar() == (4, True)       # las lecturas siguen con el último resultado conocido
+
+
+def test_v07_una_sesion_nunca_vista_con_la_base_caida_responde_503(secreto, multiusuario, sesiones):
+    sesiones["_estado"]["incierto"] = True
+    peticion = _Peticion("/t/demo/ticks", "pj_sesion=desconocida")
+    assert peticion._identificar() is None
+    assert peticion.respuestas[0][0] == 503
 
 
 def test_v07_el_stream_se_revisa_con_una_frecuencia_definida():
-    assert 0 < modulo_manejador.REVISION_STREAM_S <= 10      # el flujo abierto se corta en pocos segundos
-    assert token_datos.MEMORIA_REVOCACION_S <= 10
+    assert 1 <= modulo_manejador.REVISION_STREAM_S <= 10
+    assert modulo_manejador.MEMORIA_SESION_S <= 10
 
 
-def test_v07_un_token_vencido_o_sin_secreto_no_se_acepta(monkeypatch):
-    monkeypatch.setenv("SERVIDOR_SECRETO", "s" * 40)
-    vencido = token_datos.emitir(1, True, vida_s=-10)
-    assert token_datos.leer(vencido) is None
-    monkeypatch.setenv("SERVIDOR_SECRETO", "corto")
-    assert token_datos.emitir(1, True) == ""
+def test_v07_ya_no_existe_el_token_de_datos_en_la_direccion():
+    ruta = modulo_manejador.__file__
+    assert "token_datos" not in open(ruta, encoding="utf-8").read()
 
 
-def test_v07_el_token_no_aparece_en_la_ruta_que_se_registra(base_revocaciones, multiusuario):
-    token = token_datos.emitir(8, True)
-    peticion = _Peticion(f"/t/{token}/stream?s=XAUUSD")
-    peticion._identificar()
-    assert token not in peticion.path
-
-
+# -------------------------------------------------------------------------------------------------------
 # -------------------------------------------------------------------------------------------------------
 # ------------------------- FIN Piña y Jara test_seguridad_v01_v03_v06_v07 .PY --------------------------
 # -------------------------------------------------------------------------------------------------------

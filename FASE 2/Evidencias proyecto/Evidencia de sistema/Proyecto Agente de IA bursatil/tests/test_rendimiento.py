@@ -23,7 +23,7 @@ from datetime import datetime, timedelta, timezone
 import pytest
 
 from conftest import registrar_medicion
-from herramientas import contrasenas, credenciales_bolsa, token_datos, verificacion_correo as vc
+from herramientas import contrasenas, credenciales_bolsa, boleto_sesion, verificacion_correo as vc
 from herramientas import base_datos_postgres as bd
 from herramientas_agente.base.registro import Herramienta, RegistroHerramientas
 from nucleo_agente.ordenes import base_datos, tablero
@@ -35,9 +35,9 @@ def test_validar_contrasenas(cronometro):
     assert seg < 3.0
 
 
-def test_emitir_y_verificar_tokens(cronometro):
-    seg = cronometro(lambda i: token_datos.verificar(token_datos.emitir(i, True, 60)), 2_000)
-    registrar_medicion("emitir_y_verificar_token", seg, 2_000)
+def test_emitir_y_canjear_boletos(cronometro):
+    seg = cronometro(lambda i: boleto_sesion.canjear(boleto_sesion.emitir(f"token-{i}", True)), 2_000)
+    registrar_medicion("emitir_y_canjear_boleto", seg, 2_000)
     assert seg < 1.5
 
 
