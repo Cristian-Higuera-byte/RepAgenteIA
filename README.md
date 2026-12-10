@@ -61,17 +61,17 @@ El detalle está en el [Plan de Pruebas](<FASE 2/Evidencias proyecto/Evidencia d
 
 | Prueba | Resultado |
 |---|---|
-| Pruebas automáticas (pytest) | 211 aprobadas (unitarias, integración, seguridad, rendimiento y despliegue) |
-| Auditoría de seguridad | Corregidos V01, V03, V05, V06 (parte 1) y V07, con pruebas de aceptación |
+| Pruebas automáticas (pytest) | 289 pruebas el 10 de diciembre de 2026: 288 aprobadas y 1 omitida, ninguna fallida (unitarias, integración, seguridad, rendimiento y despliegue) |
+| Auditoría de seguridad | Los 22 hallazgos (V01 a V22) están corregidos en el código; V01 a V17 tienen pruebas automáticas o comprobación en producción, y quedan comprobaciones pendientes (Plan de Pruebas, sección 10) |
 | Sitio publicado | Calificación TLS A (SSL Labs); redirección a HTTPS y método TRACE rechazado |
-| Evaluación del agente (15 preguntas) | 15 respuestas correctas, 0 con datos inventados, 11 con la fuente citada |
+| Evaluación del agente (15 preguntas) | 15 respuestas correctas, 0 con datos inventados; 11 con la fuente citada en la primera medición y 15 tras corregir el agente |
 | Usabilidad (5 personas, 6 tareas) | Todas las tareas completadas sin ayuda; puntaje SUS de 71,5 |
 | Prueba de carga | Responde bien hasta unas 5 conexiones simultáneas desde una IP; se degrada desde 10 |
 
 ### Limitaciones conocidas
 
 - Capacidad del despliegue actual: unas 5 conexiones simultáneas desde una misma IP (causa por determinar: hosting, proxy o límite por IP).
-- De la auditoría de seguridad quedan sin cerrar V06 (parte 2) y V08 a V22.
+- De la auditoría de seguridad quedan pendientes las comprobaciones en producción de V01, V02, V14 y V17, la regla de salida del cortafuegos (V16) y que cambiar la contraseña cierre las demás sesiones; V19 a V22 están corregidas sin comprobación en producción documentada.
 - Cabeceras de seguridad adicionales (HSTS de un año, Permissions-Policy y ocultar `Server`) propuestas, no aplicadas.
 - El agente no cuenta con un calendario económico y no cita fuente en los indicadores calculados ni en los datos de la cuenta.
 
@@ -83,7 +83,7 @@ El detalle está en el [Plan de Pruebas](<FASE 2/Evidencias proyecto/Evidencia d
 - **Base de datos:** Supabase o PostgreSQL, a elección con la variable `BASE_DATOS` (usuarios, perfiles, favoritos, billetera, memoria del agente y base de conocimiento), y SQLite local (órdenes y vigilancias del agente)
 - **Fuentes de datos y bróker:** Capital.com (API REST y WebSocket), Yahoo Finance (`yfinance`) e Investing.com. MetaTrader 5 queda como proveedor opcional (solo Windows).
 - **Correo:** envío por SMTP (confirmación de correo y recuperación de contraseña)
-- **Calidad y despliegue:** pytest (211 pruebas), Docker y hosting cPanel con proxy
+- **Calidad y despliegue:** pytest (289 pruebas), Docker y hosting cPanel con proxy
 - **Gestión del proyecto:** Scrum, Trello, GitHub y Visual Studio Code
 
 ## 4. Estructura del repositorio
@@ -159,7 +159,7 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt   # MetaTrader5 solo se instala en Windows (ya está condicionado en el archivo)
 ```
 
-> Para correr las pruebas automáticas: `python -m pip install -r requirements-dev.txt` y luego `python -m pytest tests` (211 pruebas, sin red ni `.env`).
+> Para correr las pruebas automáticas: `python -m pip install -r requirements-dev.txt` y luego `python -m pytest tests` (289 pruebas, sin red; el `.env` local no afecta el resultado).
 
 En Linux o macOS: `python3 -m venv env`, `source env/bin/activate` y el mismo `pip install -r requirements.txt`.
 
@@ -375,8 +375,8 @@ flowchart LR
 - El usuario puede cerrar sesión en todos sus dispositivos y quitar su API de Capital.com cuando quiera; al quitarla, el acceso a esa cuenta se corta.
 - Las credenciales viven solo en el `.env`, que no se sube a git.
 - El sitio publicado usa HTTPS con TLS 1.3 (calificación A en SSL Labs).
-- **Auditoría de seguridad (noviembre de 2026):** las propuestas de órdenes están aisladas por usuario y cuenta; la API del servidor de precios exige un token firmado, incluso en modo legado; el token se revoca al cerrar sesión o cambiar la contraseña y los flujos en vivo se revisan cada 5 s; la sesión ya no viaja en la dirección; y una orden no se envía dos veces ante un doble clic, un tiempo agotado o una caída (idempotencia, hallazgo V05).
-- La plataforma opera en **cuenta demo** durante el piloto. Puede conectarse una cuenta real bajo un aviso de riesgo, y toda orden exige confirmación del usuario.
+- **Auditoría de seguridad (noviembre de 2026):** las propuestas de órdenes están aisladas por usuario y cuenta; la API del servidor de precios exige la cookie de sesión, incluso en modo legado; la sesión viaja en una cookie `HttpOnly`, `Secure` y `SameSite=Lax` y no en la dirección, se revoca al cerrar sesión o cambiar la contraseña y los flujos en vivo se revisan cada pocos segundos; el inicio de sesión tiene un límite de intentos; el correo acepta una sola dirección con TLS verificado; el contenido externo se descarga con una política contra redirecciones a redes internas; las exportaciones no llevan fórmulas activas; y una orden no se envía dos veces ante un doble clic, un tiempo agotado o una caída (idempotencia, hallazgo V05).
+- La **cuenta real opera directamente en producción**: la variable `OPERAR_EN_CUENTA_REAL` está activada en el servidor publicado, aunque en el código viene apagada por defecto. Las pruebas de usabilidad y del agente se hicieron en cuenta demo. Toda orden exige confirmación del usuario y pasa por los límites de riesgo y la parada de emergencia.
 
 ## 11. Sección de innovación
 
