@@ -76,7 +76,7 @@ def test_env_example_documenta_todas_las_variables_que_lee_el_codigo(raiz):
     usadas = set()
     patron = re.compile(r"(?:environ\.get|getenv|environ\[)\(?\s*[\"']([A-Z][A-Z0-9_]{3,})[\"']")
     for ruta in raiz.rglob("*.py"):
-        if {"tests", "env", "venv", ".venv", "__pycache__"} & set(ruta.relative_to(raiz).parts):
+        if {"tests", "env", "envir", "venv", ".venv", "site-packages", "__pycache__"} & set(ruta.relative_to(raiz).parts):
             continue
         usadas |= set(patron.findall(ruta.read_text(encoding="utf-8", errors="ignore")))
     documentadas = set(re.findall(r"(?m)^#?\s*([A-Z][A-Z0-9_]{3,})=", _leer(raiz, ".env.example")))

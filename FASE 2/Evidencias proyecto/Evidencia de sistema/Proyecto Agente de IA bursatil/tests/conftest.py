@@ -29,6 +29,7 @@ import pytest
 
 RAIZ = pathlib.Path(os.environ.get("PROYECTO_RAIZ", pathlib.Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(RAIZ))
+os.environ["CAPITAL_MULTIUSUARIO"] = "false"             # las pruebas parten del modo de un solo usuario, aunque el .env del equipo active el multiusuario
 os.environ["PROVEEDOR"] = "capital"                       # evita cargar MetaTrader5 (solo existe en Windows)
 os.environ["SERVIDOR_SECRETO"] = "s" * 48                  # secreto de pruebas (no es el de producción)
 from cryptography.fernet import Fernet  # noqa: E402

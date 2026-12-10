@@ -1,8 +1,8 @@
 {
  "validar_contrasena": {
   "operaciones": 10000,
-  "segundos": 0.0497,
-  "microsegundos_por_operacion": 5.0
+  "segundos": 0.0485,
+  "microsegundos_por_operacion": 4.8
  },
  "emitir_y_verificar_token": {
   "operaciones": 2000,
@@ -11,32 +11,32 @@
  },
  "cifrar_y_descifrar_credencial": {
   "operaciones": 500,
-  "segundos": 0.0354,
-  "microsegundos_por_operacion": 70.9
+  "segundos": 0.0096,
+  "microsegundos_por_operacion": 19.2
  },
  "armar_consulta_sql": {
   "operaciones": 2000,
-  "segundos": 0.0062,
-  "microsegundos_por_operacion": 3.1
+  "segundos": 0.008,
+  "microsegundos_por_operacion": 4.0
  },
  "ejecutar_herramienta": {
   "operaciones": 5000,
-  "segundos": 0.0116,
-  "microsegundos_por_operacion": 2.3
+  "segundos": 0.0132,
+  "microsegundos_por_operacion": 2.6
  },
  "crear_y_consumir_enlace": {
   "operaciones": 300,
-  "segundos": 0.0425,
-  "microsegundos_por_operacion": 141.5
+  "segundos": 0.0465,
+  "microsegundos_por_operacion": 154.9
  },
  "insertar_orden_sqlite": {
   "operaciones": 300,
-  "segundos": 0.5233,
-  "microsegundos_por_operacion": 1744.4
+  "segundos": 5.3227,
+  "microsegundos_por_operacion": 17742.3
  },
  "emitir_y_canjear_boleto": {
   "operaciones": 2000,
-  "segundos": 0.0912,
-  "microsegundos_por_operacion": 45.6
+  "segundos": 0.0756,
+  "microsegundos_por_operacion": 37.8
  }
 }
