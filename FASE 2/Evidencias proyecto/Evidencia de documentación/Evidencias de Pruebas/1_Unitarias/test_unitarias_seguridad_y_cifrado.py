@@ -19,66 +19,76 @@ hash de contraseñas y hash de tokens de sesión y de enlaces.
 """
 import base64
 import json
+import time
 import re
 
 import pytest
 from cryptography.fernet import Fernet, InvalidToken
 
-from herramientas import credenciales_bolsa, gestor_autenticacion, sesion_persistente, token_datos, verificacion_correo
+from herramientas import credenciales_bolsa, gestor_autenticacion, sesion_persistente, boleto_sesion, verificacion_correo
 
 
-# ---- Tokens firmados del servidor de precios -------------------------------------------------------------
+# ---- Boletos firmados de un solo uso (canje por la cookie de sesión) ----------------------------------------
 
-def test_token_emitido_se_verifica_y_devuelve_usuario_y_modo():
-    token = token_datos.emitir(42, True, 60)
-    assert token_datos.verificar(token) == (42, True)
-
-
-def test_token_de_cuenta_real_conserva_el_modo():
-    assert token_datos.verificar(token_datos.emitir(7, False, 60)) == (7, False)
+def test_boleto_emitido_se_canjea_y_devuelve_el_token_y_si_es_persistente():
+    boleto = boleto_sesion.emitir("token-sesion-42", True)
+    assert boleto_sesion.canjear(boleto) == ("token-sesion-42", True)
 
 
-def test_token_alterado_se_rechaza():
-    token = token_datos.emitir(42, True, 60)
-    alterado = token[:-2] + ("AA" if not token.endswith("AA") else "BB")
-    assert token_datos.verificar(alterado) is None
+def test_boleto_de_sesion_corta_conserva_el_modo():
+    assert boleto_sesion.canjear(boleto_sesion.emitir("token-sesion-7", False)) == ("token-sesion-7", False)
 
 
-def test_token_con_la_carga_cambiada_se_rechaza():
-    token = token_datos.emitir(42, True, 60)
-    carga, firma = token.split(".")
+def test_boleto_alterado_se_rechaza():
+    boleto = boleto_sesion.emitir("token-sesion-42", True)
+    alterado = boleto[:-2] + ("AA" if not boleto.endswith("AA") else "BB")
+    assert boleto_sesion.canjear(alterado) is None
+
+
+def test_boleto_con_la_carga_cambiada_se_rechaza():
+    boleto = boleto_sesion.emitir("token-sesion-42", True)
+    carga, firma = boleto.split(".")
     relleno = "=" * (-len(carga) % 4)
     datos = json.loads(base64.urlsafe_b64decode(carga + relleno))
-    datos_otro = json.dumps({**datos, "u": 99} if "u" in datos else {**datos, "usuario_id": 99}).encode()
-    falso = base64.urlsafe_b64encode(datos_otro).decode().rstrip("=") + "." + firma
-    assert token_datos.verificar(falso) is None
+    datos["t"] = "token-de-otra-persona"
+    falso = base64.urlsafe_b64encode(json.dumps(datos).encode()).decode().rstrip("=") + "." + firma
+    assert boleto_sesion.canjear(falso) is None
 
 
-def test_token_vencido_se_rechaza():
-    assert token_datos.verificar(token_datos.emitir(42, True, -5)) is None
+def test_boleto_vencido_se_rechaza(monkeypatch):
+    boleto = boleto_sesion.emitir("token-sesion-42", True)
+    ahora = time.time()
+    monkeypatch.setattr(boleto_sesion.time, "time", lambda: ahora + boleto_sesion.VIDA_BOLETO_S + 5)
+    assert boleto_sesion.canjear(boleto) is None
 
 
-@pytest.mark.parametrize("basura", ["", "abc", "a.b", "a.b.c", None, "....", "x" * 500])
-def test_tokens_mal_formados_se_rechazan_sin_lanzar_error(basura):
-    assert token_datos.verificar(basura) is None
+def test_boleto_ya_canjeado_no_sirve_de_nuevo():
+    boleto = boleto_sesion.emitir("token-sesion-42", True)
+    assert boleto_sesion.canjear(boleto) is not None
+    assert boleto_sesion.canjear(boleto) is None
 
 
-def test_el_token_no_contiene_credenciales_ni_el_secreto():
-    token = token_datos.emitir(42, True, 60)
-    carga = token.split(".")[0]
+@pytest.mark.parametrize("basura", ["", "abc", "a.b", "a.b.c", None, "....", "x" * 5000])
+def test_boletos_mal_formados_se_rechazan_sin_lanzar_error(basura):
+    assert boleto_sesion.canjear(basura) is None
+
+
+def test_el_boleto_no_contiene_credenciales_ni_el_secreto():
+    boleto = boleto_sesion.emitir("token-sesion-42", True)
+    carga = boleto.split(".")[0]
     texto = base64.urlsafe_b64decode(carga + "=" * (-len(carga) % 4)).decode()
     assert "s" * 48 not in texto
     assert not re.search(r"password|contrasena|api_key|secret", texto, re.I)
 
 
-def test_sin_secreto_valido_no_se_emiten_tokens(monkeypatch):
+def test_sin_secreto_valido_no_se_emiten_boletos(monkeypatch):
     monkeypatch.setenv("SERVIDOR_SECRETO", "corto")
-    assert token_datos.emitir(1, True) == ""
+    assert boleto_sesion.emitir("token-sesion-1", True) == ""
     monkeypatch.setenv("SERVIDOR_SECRETO", "s" * 48)
 
 
 def test_el_secreto_generado_tiene_al_menos_32_caracteres():
-    assert len(token_datos.generar_secreto()) >= 32
+    assert len(boleto_sesion.generar_secreto()) >= 32
 
 
 # ---- Cifrado de credenciales -----------------------------------------------------------------------------
