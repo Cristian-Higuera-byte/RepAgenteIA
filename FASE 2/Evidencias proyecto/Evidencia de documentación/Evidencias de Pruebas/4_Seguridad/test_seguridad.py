@@ -24,7 +24,7 @@ import pytest
 from herramientas import sesion_persistente, verificacion_correo as vc
 
 EXTENSIONES = {".py", ".md", ".sql", ".json", ".toml", ".txt", ".html", ".css", ".js", ".ejemplo", ".yml", ".yaml"}
-IGNORAR = {"__pycache__", "env", "venv", ".venv", ".git", "_resultados", "outputs", "data"}
+IGNORAR = {"__pycache__", "env", "envir", "venv", ".venv", "site-packages", ".git", "_resultados", "outputs", "data"}
 PATRONES_SECRETOS = {
     "clave de modelo (sk-...)": re.compile(r"\bsk-[A-Za-z0-9]{20,}"),
     "clave de AWS": re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
@@ -50,8 +50,10 @@ def test_no_hay_secretos_en_los_archivos_del_proyecto(raiz):
     assert hallazgos == []
 
 
-def test_el_archivo_env_no_esta_en_la_carpeta_del_sistema(raiz):
-    assert not (raiz / ".env").exists()
+def test_el_archivo_env_no_viaja_ni_al_repositorio_ni_a_la_imagen(raiz):
+    """El .env existe en cada equipo de desarrollo; lo que importa es que nunca se suba al repositorio ni entre en la imagen de Docker."""
+    assert ".env" in {l.strip() for l in (raiz / ".gitignore").read_text(encoding="utf-8").splitlines()}
+    assert ".env" in {l.strip() for l in (raiz / ".dockerignore").read_text(encoding="utf-8").splitlines()}
 
 
 def test_gitignore_excluye_los_archivos_sensibles(raiz):

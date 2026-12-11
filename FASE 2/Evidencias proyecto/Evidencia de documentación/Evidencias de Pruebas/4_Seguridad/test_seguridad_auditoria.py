@@ -70,13 +70,20 @@ def test_la_parada_es_por_cuenta_demo_o_real(paradas):
     assert paradas_emergencia.activa_usuario() is False
 
 
-def test_la_parada_global_bloquea_a_todos_y_se_puede_levantar(paradas):
+def test_la_parada_global_bloquea_a_todos_y_se_puede_levantar(paradas, monkeypatch):
+    monkeypatch.setattr(roles, "es_root_actual", lambda: True)     # solo un administrador puede activarla
     paradas_emergencia.fijar_global(True)
     assert "operador" in politica_apertura.motivo_de_bloqueo()
     paradas["clave"] = (99, True)
     assert "operador" in politica_apertura.motivo_de_bloqueo()
     paradas_emergencia.fijar_global(False)
     assert politica_apertura.motivo_de_bloqueo() is None
+
+
+def test_un_usuario_comun_no_puede_activar_la_parada_global(paradas, monkeypatch):
+    monkeypatch.setattr(roles, "es_root_actual", lambda: False)
+    with pytest.raises(PermissionError):
+        paradas_emergencia.fijar_global(True)
 
 
 def test_sin_usuario_no_se_puede_cambiar_la_parada(paradas):
@@ -145,24 +152,44 @@ def test_el_correo_verificado_por_google_no_exige_lista_blanca(monkeypatch):
 
 @pytest.fixture
 def multiusuario(monkeypatch):
+    """Modo multiusuario con el rol y el correo verificado simulados (`roles._leer_rol` es lo único que toca la base)."""
     monkeypatch.setattr(roles.sesiones_capital, "MULTIUSUARIO", True)
-    monkeypatch.setattr(roles, "_rol_en_base", lambda _id: None)
-    monkeypatch.setattr(configuracion, "ROOT_CORREOS", frozenset({"admin@ejemplo.cl"}))
+    monkeypatch.setattr(roles.gestor_autenticacion, "verificacion_activa", lambda: True)
+    guardados = {}
+    monkeypatch.setattr(roles, "_leer_rol", lambda usuario_id, memoria_s: guardados.get(usuario_id, (None, None)))
+    return guardados
 
 
-def test_un_correo_de_la_lista_root_es_administrador(multiusuario):
-    assert roles.es_root({"id": 1, "email": " ADMIN@ejemplo.cl "}) is True
+def test_un_correo_de_la_lista_antigua_sin_rol_no_es_administrador(multiusuario, monkeypatch):
+    monkeypatch.setattr(configuracion, "ROOT_CORREOS", frozenset({"admin@ejemplo.cl"}), raising=False)
+    assert roles.es_root({"id": 1, "email": " ADMIN@ejemplo.cl "}) is False
 
 
 def test_un_usuario_comun_o_sin_sesion_no_es_administrador(multiusuario):
+    multiusuario[2] = ("usuario", True)
     assert roles.es_root({"id": 2, "email": "otro@ejemplo.cl"}) is False
     assert roles.es_root(None) is False
     assert roles.es_root("admin@ejemplo.cl") is False
 
 
-def test_el_rol_root_en_la_base_tambien_vale(multiusuario, monkeypatch):
-    monkeypatch.setattr(roles, "_rol_en_base", lambda _id: roles.ROL_ROOT)
+def test_el_rol_root_guardado_con_correo_verificado_es_administrador(multiusuario):
+    multiusuario[3] = (roles.ROL_ROOT, True)
     assert roles.es_root({"id": 3, "email": "x@ejemplo.cl"}) is True
+
+
+def test_un_root_con_el_correo_sin_verificar_no_es_administrador(multiusuario):
+    multiusuario[4] = (roles.ROL_ROOT, False)
+    assert roles.es_root({"id": 4, "email": "x@ejemplo.cl"}) is False
+
+
+def test_si_la_base_falla_nadie_es_administrador(multiusuario):
+    assert roles.es_root({"id": 5, "email": "x@ejemplo.cl"}) is False
+
+
+def test_el_modo_de_un_solo_usuario_no_concede_administrador(monkeypatch):
+    monkeypatch.setattr(roles.sesiones_capital, "MULTIUSUARIO", False)
+    monkeypatch.setattr(roles, "ROOT_MODO_LEGADO", False)
+    assert roles.es_root({"id": 1, "email": "x@ejemplo.cl"}) is False
 
 
 # ── reCAPTCHA (Google se reemplaza por respuestas simuladas) ─────────────────────────────────────────────
